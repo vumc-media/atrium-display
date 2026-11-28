@@ -540,11 +540,34 @@ body[data-season="fall"]{
   --accent2:#efbd72;
 }
 
+/* Seasonal motifs remain confined to the header, away from live video. */
+.header { isolation:isolate; }
+.header::after {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  opacity:.23; background-repeat:no-repeat; background-position:75% center;
+  background-size:auto 100%;
+}
+body[data-season="advent"] .header::after {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 100'%3E%3Cellipse cx='110' cy='84' rx='93' ry='12' fill='%235c986e'/%3E%3Cpath d='M42 82V40h17v42M81 82V29h17v53M121 82V29h17v53M161 82V40h17v42' fill='%23c7a4ed'/%3E%3Cpath d='M50 35Q37 22 50 10Q63 24 50 35' fill='%23ffd98b'/%3E%3C/svg%3E");
+}
+body[data-season="christmas"] .header::after,body[data-season="epiphany"] .header::after {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M100 4l9 35 35 11-35 9-9 37-9-37-35-9 35-11z' fill='%23ffe3a0'/%3E%3C/svg%3E");
+}
+body[data-season="lent"] .header::after,body[data-season="holyweek"] .header::after,body[data-season="easter"] .header::after {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M91 5h18v25h27v17h-27v48H91V47H64V30h27z' fill='%23fff1cf'/%3E%3C/svg%3E");
+}
+body[data-season="pentecost"] .header::after {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M100 3Q135 39 128 68Q121 96 100 96Q67 96 69 65Q70 45 88 31Q85 55 100 60Q113 39 100 3' fill='%23ffc15b'/%3E%3C/svg%3E");
+}
+body[data-season="ordinary"] .header::after,body[data-season="fall"] .header::after {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M55 95Q85 45 150 8M85 60Q40 60 43 25Q80 25 85 60M105 43Q106 4 145 4Q145 36 105 43' fill='none' stroke='%23d6d6a1' stroke-width='5'/%3E%3C/svg%3E");
+}
+.next-name {white-space:normal;overflow-wrap:anywhere;}
 </style>
 </head>
 
 
-<body data-season="fall">
+<body data-season="ordinary">
 
 <main class="canvas">
 
@@ -830,93 +853,9 @@ const pad = n =>
    inside this public index.html.
    ========================================================= */
 
-const WORSHIP_API = "/api/worship";
+const WORSHIP_API = "./worship.json";
 
 let worshipEvents = [];
-
-
-
-/* =========================================================
-   TEMPORARY LOCAL FALLBACK
-
-   Used until /api/worship is connected.
-
-   Normal Sunday:
-   9:30 Traditional
-   10:30 Contemporary
-
-   Once the PCO endpoint works, PCO takes priority.
-   ========================================================= */
-
-function localFallbackWorship(){
-
-  const now = new Date();
-
-  const services = [
-
-    {
-      day:0,
-      hour:9,
-      minute:30,
-      name:"Traditional Worship"
-    },
-
-    {
-      day:0,
-      hour:10,
-      minute:30,
-      name:"Contemporary Worship"
-    }
-
-  ];
-
-
-  const result = [];
-
-
-  for(let week=0;week<3;week++){
-
-    for(const s of services){
-
-      const d = new Date(now);
-
-      const daysAhead =
-        (s.day-now.getDay()+7)%7 +
-        (week*7);
-
-      d.setDate(
-        now.getDate()+daysAhead
-      );
-
-      d.setHours(
-        s.hour,
-        s.minute,
-        0,
-        0
-      );
-
-
-      if(d>now){
-
-        result.push({
-
-          name:s.name,
-          date:d
-
-        });
-
-      }
-
-    }
-
-  }
-
-
-  return result.sort(
-    (a,b)=>a.date-b.date
-  );
-
-}
 
 
 
@@ -992,13 +931,7 @@ async function loadWorship(){
       );
 
 
-    if(!apiEvents.length){
-
-      throw new Error(
-        "No future worship events returned"
-      );
-
-    }
+    
 
 
     worshipEvents =
@@ -1009,14 +942,7 @@ async function loadWorship(){
 
   catch(err){
 
-    console.warn(
-      "Using local worship fallback until PCO endpoint is available:",
-      err
-    );
-
-
-    worshipEvents =
-      localFallbackWorship();
+    console.warn("Worship calendar refresh failed; retaining last verified events", err);
 
   }
 
@@ -1055,7 +981,7 @@ function updateCountdown(){
     document
       .getElementById("serviceName")
       .textContent =
-      "Checking upcoming worship…";
+      "No upcoming worship listed";
 
 
     [
@@ -1094,6 +1020,7 @@ function updateCountdown(){
         "en-US",
         {
           weekday:"short",
+          timeZone:"America/New_York",
           month:"short",
           day:"numeric"
         }
@@ -1105,6 +1032,7 @@ function updateCountdown(){
         "en-US",
         {
           hour:"numeric",
+          timeZone:"America/New_York",
           minute:"2-digit"
         }
       );
@@ -1225,64 +1153,10 @@ function addDays(d,n){
    ========================================================= */
 
 function adventStart(year){
-
-  const christmas =
-    new Date(
-      year,
-      11,
-      25
-    );
-
-
-  const d =
-    new Date(christmas);
-
-
-  d.setDate(
-
-    christmas.getDate()
-
-    -
-
-    ((christmas.getDay()+21)%7)
-
-    -
-
-    21
-
-  );
-
-
-  while(
-
-    !(
-      d.getDay()===0 &&
-      d.getMonth()===10 &&
-      d.getDate()>=27
-    )
-
-    &&
-
-    !(
-      d.getDay()===0 &&
-      d.getMonth()===11 &&
-      d.getDate()<=3
-    )
-
-  ){
-
-    d.setDate(
-      d.getDate()-1
-    );
-
-  }
-
-
+  const d = new Date(year,10,27);
+  d.setDate(d.getDate()+(7-d.getDay())%7);
   return d;
-
 }
-
-
 
 /* =========================================================
    AUTOMATIC SEASON SELECTION
@@ -1405,7 +1279,7 @@ function chooseSeason(
 
   if(
     today>=easter &&
-    today<addDays(easter,7)
+    today<pentecost
   ){
 
     return "easter";
@@ -1450,7 +1324,7 @@ function chooseSeason(
 function applySeason(){
 
   document.body.dataset.season =
-    chooseSeason();
+    chooseSeason(new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"})));
 
 }
 
@@ -1474,6 +1348,7 @@ function updateClock(){
       "en-US",
       {
         weekday:"long",
+        timeZone:"America/New_York",
         month:"long",
         day:"numeric"
       }
@@ -1488,6 +1363,7 @@ function updateClock(){
       "en-US",
       {
         hour:"numeric",
+          timeZone:"America/New_York",
         minute:"2-digit"
       }
     );
@@ -1567,7 +1443,7 @@ setInterval(
 
 setInterval(
   applySeason,
-  60*60*1000
+  60*1000
 );
 
 </script>
