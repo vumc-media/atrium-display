@@ -540,28 +540,6 @@ body[data-season="fall"]{
   --accent2:#efbd72;
 }
 
-/* Seasonal motifs remain confined to the header, away from live video. */
-.header { isolation:isolate; }
-.header::after {
-  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  opacity:.23; background-repeat:no-repeat; background-position:82% center;
-  background-size:auto 100%;
-}
-body[data-season="advent"] .header::after {
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 100'%3E%3Cellipse cx='110' cy='84' rx='93' ry='12' fill='%235c986e'/%3E%3Cpath d='M42 82V40h17v42M81 82V29h17v53M121 82V29h17v53M161 82V40h17v42' fill='%23c7a4ed'/%3E%3Cpath d='M50 35Q37 22 50 10Q63 24 50 35' fill='%23ffd98b'/%3E%3C/svg%3E");
-}
-body[data-season="christmas"] .header::after,body[data-season="epiphany"] .header::after {
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M100 4l9 35 35 11-35 9-9 37-9-37-35-9 35-11z' fill='%23ffe3a0'/%3E%3C/svg%3E");
-}
-body[data-season="lent"] .header::after,body[data-season="holyweek"] .header::after,body[data-season="easter"] .header::after {
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M91 5h18v25h27v17h-27v48H91V47H64V30h27z' fill='%23fff1cf'/%3E%3C/svg%3E");
-}
-body[data-season="pentecost"] .header::after {
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M100 3Q135 39 128 68Q121 96 100 96Q67 96 69 65Q70 45 88 31Q85 55 100 60Q113 39 100 3' fill='%23ffc15b'/%3E%3C/svg%3E");
-}
-body[data-season="ordinary"] .header::after,body[data-season="fall"] .header::after {
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M55 95Q85 45 150 8M85 60Q40 60 43 25Q80 25 85 60M105 43Q106 4 145 4Q145 36 105 43' fill='none' stroke='%23d6d6a1' stroke-width='5'/%3E%3C/svg%3E");
-}
 .next-name {white-space:normal;overflow-wrap:anywhere;}
 </style>
 </head>
