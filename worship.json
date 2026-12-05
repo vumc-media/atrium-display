@@ -1,8 +1,24 @@
 {
   "events": [
     {
+      "title": "Combined Advent Worship",
+      "start": "2026-12-06T15:30:00Z"
+    },
+    {
+      "title": "Combined Advent Worship",
+      "start": "2026-12-13T15:30:00Z"
+    },
+    {
+      "title": "Combined Advent Worship",
+      "start": "2026-12-20T15:30:00Z"
+    },
+    {
       "title": "Christmas Eve Candlelight Service",
       "start": "2026-12-24T23:00:00Z"
+    },
+    {
+      "title": "Combined Advent Worship",
+      "start": "2026-12-27T15:30:00Z"
     }
   ]
 }
