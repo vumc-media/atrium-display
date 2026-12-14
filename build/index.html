@@ -544,6 +544,7 @@ body[data-season="fall"]{
 .announcement{height:100%;width:100%;display:grid;place-content:center;text-align:center;padding:24px;background:linear-gradient(135deg,var(--panel2),var(--bg));border-radius:18px;overflow:hidden}.announcement h2{font:700 clamp(28px,4vw,72px) Georgia;margin:0 0 16px}.announcement p{font-size:clamp(18px,2vw,36px);margin:0;color:var(--accent2)}.announcement img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.countdown[hidden]{display:none}#liveScreen{position:fixed;inset:0;z-index:100;background:black;visibility:hidden;pointer-events:none}#liveScreen.active{visibility:visible;pointer-events:auto}#liveScreen iframe{width:100%;height:100%;border:0;display:block}
 .preservice-slides{display:block;width:100%;height:100%;border:0;border-radius:15px;background:transparent}
 </style>
+<script src="https://embed.cloudflarestream.com/embed/sdk.latest.js"></script>
 </head>
 
 
@@ -1427,11 +1428,17 @@ function stopVideo(){attempt++;liveScreen.classList.remove("active");liveScreen.
 function startVideo(key,id){
   stopVideo();currentKey=key;
   const frame=document.createElement("iframe");
-  frame.src=host+id+"/iframe?autoplay=true&controls=false";
+  frame.src=host+id+"/iframe?autoplay=true&controls=true";
   frame.allow="accelerometer; gyroscope; autoplay; fullscreen; encrypted-media; picture-in-picture";
   frame.title="Worship livestream";frame.allowFullscreen=true;
   liveScreen.append(frame);
   liveScreen.classList.add("active");
+  if(typeof Stream==="function"){
+    const p=Stream(frame);player=p;
+    const play=()=>{if(player!==p)return;Promise.resolve(p.play()).catch(error=>console.warn("Autoplay blocked; use player controls",error));};
+    frame.addEventListener("load",play,{once:true});
+    p.addEventListener("canplay",()=>{if(p.paused)play();});
+  }
 }
 const offlineCounts={traditional:0,contemporary:0};
 let checking=false;
