@@ -1425,20 +1425,13 @@ const liveScreen=document.getElementById("liveScreen");
 let currentKey="", player=null, attempt=0, retryAt=0, failedKey="";
 function stopVideo(){attempt++;liveScreen.classList.remove("active");liveScreen.replaceChildren();player=null;currentKey="";}
 function startVideo(key,id){
-  stopVideo();currentKey=key;const token=attempt;
+  stopVideo();currentKey=key;
   const frame=document.createElement("iframe");
   frame.src=host+id+"/iframe?autoplay=true&controls=false";
   frame.allow="accelerometer; gyroscope; autoplay; fullscreen; encrypted-media; picture-in-picture";
   frame.title="Worship livestream";frame.allowFullscreen=true;
   liveScreen.append(frame);
-  const forced=["traditional","contemporary"].includes(params.get("mode"));
-  if(forced)liveScreen.classList.add("active");
-  const fail=()=>{if(token!==attempt||forced)return;failedKey=key;retryAt=Date.now()+30000;stopVideo();};
-  if(typeof Stream==="function"){
-    try{player=Stream(frame);player.addEventListener("playing",()=>{if(token===attempt)liveScreen.classList.add("active");});player.addEventListener("error",fail);player.addEventListener("ended",fail);
-    setTimeout(()=>{if(token===attempt&&!liveScreen.classList.contains("active"))fail();},20000);
-    }catch(e){fail();}
-  }else{fail();}
+  liveScreen.classList.add("active");
 }
 function updateMode(){
   const mode=params.get("mode");
@@ -1450,7 +1443,7 @@ function updateMode(){
   if(mode==="traditional"||mode==="contemporary")source=mode;
   if(!source){if(currentKey)stopVideo();return;}
   const key=mode==="traditional"||mode==="contemporary"?mode:source+":"+event.date.toISOString();
-  if(currentKey===key||(failedKey===key&&now<retryAt))return;
+  if(currentKey===key)return;
   startVideo(key,sources[source]);
 }
 
