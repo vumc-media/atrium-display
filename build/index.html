@@ -788,7 +788,7 @@ body[data-season="fall"]{
 
 
 <div id="liveScreen"></div>
-<script src="https://embed.cloudflarestream.com/embed/sdk.latest.js"></script>
+
 <script>
 
 /* =========================================================
@@ -1433,21 +1433,34 @@ function startVideo(key,id){
   liveScreen.append(frame);
   liveScreen.classList.add("active");
 }
-function updateMode(){
+const offlineCounts={traditional:0,contemporary:0};
+let checking=false;
+async function readLive(source){
+  try{
+    const response=await fetch(host+sources[source]+"/lifecycle",{cache:"no-store",signal:AbortSignal.timeout(5000)});
+    if(!response.ok)throw Error("HTTP "+response.status);
+    const data=await response.json();
+    if(data.isInput!==true||typeof data.live!=="boolean")throw Error("Not a live input");
+    return data.live;
+  }catch(error){console.warn("Stream status unavailable",source,error);return null;}
+}
+async function updateMode(){
   const mode=params.get("mode");
   if(mode==="preservice"){if(currentKey)stopVideo();return;}
-  const now=Date.now();
-  const event=worshipEvents.find(e=>now>=+e.date&&now<+e.date+45*60000);
-  let source=null;
-  if(event){const name=event.name.toLowerCase();if(name.includes("traditional"))source="traditional";else if(/contemporary|combined/.test(name))source="contemporary";else if(/worship/.test(name)){const t=event.date.toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});source=t==="9:30 AM"?"traditional":t==="10:30 AM"?"contemporary":null;}}
-  if(mode==="traditional"||mode==="contemporary")source=mode;
-  if(!source){if(currentKey)stopVideo();return;}
-  const key=mode==="traditional"||mode==="contemporary"?mode:source+":"+event.date.toISOString();
-  if(currentKey===key)return;
-  startVideo(key,sources[source]);
+  if(mode==="traditional"||mode==="contemporary"){if(currentKey!==mode)startVideo(mode,sources[mode]);return;}
+  if(checking)return;checking=true;
+  try{
+    const keys=Object.keys(sources);
+    const results=await Promise.all(keys.map(readLive));
+    const status=Object.fromEntries(keys.map((key,i)=>[key,results[i]]));
+    for(const key of keys){if(status[key]===true)offlineCounts[key]=0;else if(status[key]===false)offlineCounts[key]++;else offlineCounts[key]=0;}
+    if(currentKey&&offlineCounts[currentKey]<2)return;
+    const next=keys.find(key=>status[key]===true);
+    if(next){if(currentKey!==next)startVideo(next,sources[next]);}
+    else if(currentKey)stopVideo();
+  }finally{checking=false;}
 }
-
-updateMode();setInterval(updateMode,1000);
+updateMode();setInterval(updateMode,5000);
 </script>
 
 </body>
